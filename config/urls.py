@@ -22,4 +22,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
     path("api/<str:version>/auth/", include("apps.accounts.urls")),
+    path("api/<str:version>/football/", include("apps.football.urls")),
 ]

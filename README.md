@@ -1,8 +1,7 @@
 # Football Intelligence Backend
 
-Backend infrastructure for a Football Analytics application. This phase provides
-the Django platform, PostgreSQL configuration, API authentication, and testing
-foundation. Football domain models and StatsBomb ingestion will be added later.
+Football analytics backend and React data explorer, built around Django,
+PostgreSQL, and StatsBomb Open Data.
 
 ## Technology stack
 
@@ -12,6 +11,7 @@ foundation. Football domain models and StatsBomb ingestion will be added later.
 - PostgreSQL with `psycopg2-binary`
 - SimpleJWT
 - django-cors-headers and django-environ
+- React and Vite frontend
 - uv, pytest, pytest-django, and Ruff
 
 ## Prerequisites
@@ -102,11 +102,60 @@ All endpoints are under the versioned `/api/v1/auth/` prefix:
 
 Passwords are hashed by Django and are never returned by the API.
 
+## Football data API
+
+The read-only football data endpoints are public and use the versioned
+`/api/v1/football/` prefix. List endpoints use the project's page-number
+pagination (`count`, `next`, `previous`, and `results`).
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/football/seasons/` | List seasons with match counts |
+| GET | `/api/v1/football/seasons/<season_id>/` | Retrieve a season |
+| GET | `/api/v1/football/seasons/<season_id>/matches/` | List matches for a StatsBomb season ID |
+| GET | `/api/v1/football/matches/<match_id>/` | Match metadata, score, and goal-event overview |
+
+Match goal events are derived from successful StatsBomb shot outcomes and
+explicit own-goal event types. Stored home and away scores remain the displayed
+scoreline; event metadata supplies the scorer timeline when present.
+
+## React data explorer
+
+The Vite app is in `frontend/`. It provides a season index, paginated match
+results, and a match detail view with a goal overview. The Vite development
+server proxies `/api` requests to Django at `http://127.0.0.1:8000`.
+
+Start Django from the repository root:
+
+```powershell
+uv run python manage.py runserver
+```
+
+In another PowerShell terminal:
+
+```powershell
+Set-Location frontend
+npm.cmd install
+npm.cmd run dev
+```
+
+Open the local URL printed by Vite. These pages read the rows already in the
+database; they do not start an ingestion job. If the archive is empty, use the
+explicit commands in [Ingestion operations](#ingestion-operations), then
+refresh the app.
+
 ## Tests and linting
 
 ```powershell
 uv run pytest
 uv run ruff check .
+```
+
+Build the frontend with:
+
+```powershell
+Set-Location frontend
+npm.cmd run build
 ```
 
 ## Ingestion operations
