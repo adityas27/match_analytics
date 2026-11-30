@@ -10,8 +10,11 @@ dependencies = [
     "django-environ>=0.14.0",
     "djangorestframework>=3.18.3",
     "djangorestframework-simplejwt>=5.5.1",
+    "duckdb>=2.0.1",
     "ijson>=3.6.0",
     "psycopg2-binary>=2.9.13",
+    "psycopg[binary]>=3.3.9",
+    "pyarrow>=26.0.1",
 ]
 
 [tool.ruff]

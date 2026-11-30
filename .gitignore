@@ -9,3 +9,4 @@ staticfiles
 media
 .venv
 .wsl_venv
+pipeline_test
